@@ -1,0 +1,138 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Verified owner admin check (requires verified email claim — blocks spoofed unverified emails)
+    function isOwnerAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email == 'erikphiri2304@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function passesModeration(text) {
+      return text is string &&
+        text.size() >= 10 &&
+        text.size() <= 500 &&
+        !text.lower().matches('(?s).*(insult|hate|spam|http://|https://|follow me|subscribe|dm me|sex|porn).*');
+    }
+
+    function isValidSharedPost(data) {
+      return data.userId is string &&
+        data.userId == request.auth.uid &&
+        data.authorLabel is string &&
+        data.authorLabel == 'Anonymous Thinker' &&
+        passesModeration(data.text) &&
+        data.createdAt is timestamp &&
+        data.createdAt <= request.time;
+    }
+
+    function isValidReport(data, postId, reporterId) {
+      return data.postId is string &&
+        data.postId == postId &&
+        data.reporterId is string &&
+        data.reporterId == reporterId &&
+        data.reporterId == request.auth.uid &&
+        data.reportedAt is timestamp &&
+        data.reportedAt <= request.time;
+    }
+
+    function isValidTodayOverride(data) {
+      return data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+        data.text is string && data.text.size() >= 10 && data.text.size() <= 1000 &&
+        data.thoughtQuestion is string && data.thoughtQuestion.size() >= 5 && data.thoughtQuestion.size() <= 300 &&
+        data.journalPrompt is string && data.journalPrompt.size() >= 5 && data.journalPrompt.size() <= 300 &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPrinciples(data) {
+      return data.text is string && data.text.size() >= 10 && data.text.size() <= 1000 &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Live Shared Room feed — anonymous public-to-members thoughts, no PII, no likes/followers
+    match /shared_room/{postId} {
+      allow get: if isSignedIn() && isValidId(postId);
+      allow list: if isSignedIn() && request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if isSignedIn() &&
+        isValidId(postId) &&
+        incoming().keys().hasAll(['userId', 'text', 'authorLabel', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'text', 'authorLabel', 'createdAt']) &&
+        isValidSharedPost(incoming());
+
+      // Posts are immutable once placed in the quiet room
+      allow update: if false;
+
+      // Author or verified owner admin can delete a post
+      allow delete: if isSignedIn() &&
+        isValidId(postId) &&
+        (existing().userId == request.auth.uid || isOwnerAdmin());
+    }
+
+    // Moderation reports — one immutable report per signed-in user per existing post
+    match /reports/{postId}/entries/{reporterId} {
+      allow get: if isSignedIn() &&
+        isValidId(postId) &&
+        isValidId(reporterId) &&
+        (reporterId == request.auth.uid || isOwnerAdmin());
+
+      allow list: if isOwnerAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(postId) &&
+        isValidId(reporterId) &&
+        reporterId == request.auth.uid &&
+        incoming().keys().hasAll(['postId', 'reporterId', 'reportedAt']) &&
+        incoming().keys().hasOnly(['postId', 'reporterId', 'reportedAt']) &&
+        isValidReport(incoming(), postId, reporterId) &&
+        exists(/databases/$(database)/documents/shared_room/$(postId));
+
+      allow update: if false;
+      allow delete: if isOwnerAdmin();
+    }
+
+    // Owner-editable Today lesson override
+    match /admin/today_override {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create, update: if isOwnerAdmin() &&
+        incoming().keys().hasAll(['title', 'text', 'thoughtQuestion', 'journalPrompt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['title', 'text', 'thoughtQuestion', 'journalPrompt', 'updatedAt']) &&
+        isValidTodayOverride(incoming());
+      allow delete: if isOwnerAdmin();
+    }
+
+    // Owner-editable Community Principles
+    match /admin/community_principles {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create, update: if isOwnerAdmin() &&
+        incoming().keys().hasAll(['text', 'updatedAt']) &&
+        incoming().keys().hasOnly(['text', 'updatedAt']) &&
+        isValidPrinciples(incoming());
+      allow delete: if isOwnerAdmin();
+    }
+  }
+}

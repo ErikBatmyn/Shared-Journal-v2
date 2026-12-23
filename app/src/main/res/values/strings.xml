@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">INNER ROOM</string>
+    <string name="tagline">THINK DEEPER • GROW HIGHER</string>
+    <string name="motto_ref">Proverbs 18:15</string>
+    <string name="motto_quote">“The heart of the discerning acquires knowledge, and the ear of the wise seeks it out.”</string>
+    <string name="hero_title">Welcome to Your Inner Room</string>
+    <string name="hero_subtitle">If social media is the noisy street, INNER ROOM is the quiet room you go back to to remember who you are.</string>
+
+    <string name="nav_today">Today</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_journal">Journal</string>
+    <string name="nav_shared">Shared Room</string>
+    <string name="nav_my_room">My Room</string>
+
+    <string name="cd_sanctuary_hero">Quiet sunlit stone sanctuary with an open book on an oak table</string>
+    <string name="cd_library_banner">Warm classical library shelf with clothbound books in afternoon sunlight</string>
+    <string name="cd_gratitude_empty">Still morning windowsill with ceramic mug and olive branch</string>
+    <string name="cd_journal_banner">Open linen journal and fountain pen on walnut desk</string>
+    <string name="cd_share_moment">Share this gratitude moment</string>
+    <string name="cd_delete_moment">Delete moment</string>
+    <string name="cd_save_book">Save book to My Room</string>
+    <string name="cd_remove_book">Remove book from My Room</string>
+    <string name="cd_open_book">Read or borrow book in browser</string>
+    <string name="cd_pick_photo">Choose a gratitude picture from gallery</string>
+    <string name="cd_clear_photo">Remove selected picture</string>
+    <string name="cd_search_clear">Clear search</string>
+    <string name="cd_new_entry">Write a new journal entry</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_close">Close</string>
+
+    <string name="privacy_note_local">Private by default. Stored only on your phone.</string>
+    <string name="explore_title">Explore Library</string>
+    <string name="explore_subtitle">Free legal PDFs from Project Gutenberg + Legal Borrow from Open Library. No piracy.</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "INNER ROOM",
+  "description": "A quiet intellectual sanctuary for daily lessons, Stoic wisdom, gratitude moments, private journaling, and a curated free classics library.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

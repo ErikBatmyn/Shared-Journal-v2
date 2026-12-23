@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "SharedRoomPost": {
+      "title": "SharedRoomPost",
+      "description": "An anonymous live reflection posted to the quiet Shared Room feed (no likes, no followers, no PII).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated author UID used strictly for ownership delete enforcement; never displayed in UI."
+        },
+        "text": {
+          "type": "string",
+          "description": "Moderated reflection text between 10 and 500 characters."
+        },
+        "authorLabel": {
+          "type": "string",
+          "enum": ["Anonymous Thinker"],
+          "description": "Fixed anonymous display label shown in the Shared Room."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "text", "authorLabel", "createdAt"]
+    },
+    "SharedRoomReport": {
+      "title": "SharedRoomReport",
+      "description": "A user's private report flagging a Shared Room reflection for owner moderation review.",
+      "type": "object",
+      "properties": {
+        "postId": {
+          "type": "string",
+          "description": "Document ID of the reported shared_room post."
+        },
+        "reporterId": {
+          "type": "string",
+          "description": "Authenticated reporter UID matching document ID and request.auth.uid."
+        },
+        "reportedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["postId", "reporterId", "reportedAt"]
+    },
+    "TodayOverride": {
+      "title": "TodayOverride",
+      "description": "Owner-curated override for Today's Lesson displayed on the Today tab.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "text": { "type": "string" },
+        "thoughtQuestion": { "type": "string" },
+        "journalPrompt": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "text", "thoughtQuestion", "journalPrompt", "updatedAt"]
+    },
+    "CommunityPrinciples": {
+      "title": "CommunityPrinciples",
+      "description": "Owner-curated community principles shown inside Shared Room.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/shared_room/{postId}": {
+      "schema": { "$ref": "#/entities/SharedRoomPost" },
+      "description": "Live quiet Shared Room reflection feed (newest 50 posts)."
+    },
+    "/reports/{postId}/entries/{reporterId}": {
+      "schema": { "$ref": "#/entities/SharedRoomReport" },
+      "description": "Per-user moderation report entries tied to a specific shared_room post."
+    },
+    "/admin/today_override": {
+      "schema": { "$ref": "#/entities/TodayOverride" },
+      "description": "Owner-editable Today lesson override."
+    },
+    "/admin/community_principles": {
+      "schema": { "$ref": "#/entities/CommunityPrinciples" },
+      "description": "Owner-editable community principles note."
+    }
+  }
+}
